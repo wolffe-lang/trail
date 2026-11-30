@@ -22,6 +22,12 @@ def main():
     ap.add_argument('--bin', required=True)
     a = ap.parse_args()
     bin = pathlib.Path(a.bin).resolve()
+    # --version names the manifest's version, alone, and exits 0.
+    want = 'trail %s\n' % re.search(r'^version:\s*(\S+)\s*$', (ROOT/'src'/'wolf.pkg').read_text(), re.M)[1]
+    p = subprocess.run([str(bin), '--version'], capture_output=True, text=True)
+    assert p.returncode == 0 and p.stdout == want and p.stderr == '', ('--version', want, p.returncode, p.stdout, p.stderr)
+    p = subprocess.run([str(bin), '--version', 'extra'], capture_output=True, text=True)
+    assert p.returncode == 2 and 'parse' in p.stderr, ('--version extra', p.returncode, p.stderr)
     for size in (80, 200):
         def case(name): return ROOT/'tests'/'cases'/f'{name}-{size}.pk'
         title, _, screen = run(bin,case('title'))
@@ -78,6 +84,6 @@ def main():
     for flags in bad:
         p = subprocess.run([str(bin),'--headless',*flags],capture_output=True,text=True)
         assert p.returncode == 2 and ('small' in p.stderr or 'parse' in p.stderr)
-    print(f'gameplay: {bin.name}: scene semantics, four seams, score verification, refusals green')
+    print(f'gameplay: {bin.name}: --version, scene semantics, four seams, score verification, refusals green')
 
 if __name__ == '__main__': main()
