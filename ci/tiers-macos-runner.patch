@@ -1,0 +1,8 @@
+--- a/.lair/ci/tiers-test.py
++++ b/.lair/ci/tiers-test.py
+@@ -134,3 +134,4 @@
+ say(len(PR) < len(ALL), "T4 the pull-request tier is less than the full one")
+-say("macos-latest" in job_body("macos"), "T4 macos runs on a macOS runner")
++say(re.search(r"^    runs-on: macos-26$", job_body("macos"), re.M) is not None,
++    "T4 macos runs on the pinned macOS 26 runner")
+ say("failure() && github.event_name == 'schedule'" in job_body("nightly-red") and "needs: tier" in job_body("nightly-red"), "T4 nightly-red runs on a failed schedule after the verdict")
